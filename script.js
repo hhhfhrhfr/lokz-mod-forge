@@ -1,7 +1,10 @@
 const canvas = document.getElementById('particle-canvas');
 const ctx = canvas.getContext('2d');
-const biomeButtons = document.querySelectorAll('#biome-controls [data-biome]');
+const biomeButtons = document.querySelectorAll('[data-biome]');
 const toggleBtn = document.getElementById('toggle-particles');
+const viewTriggers = document.querySelectorAll('[data-view]');
+const views = document.querySelectorAll('.view-screen');
+const navLinks = document.querySelectorAll('.nav-link');
 
 let width = (canvas.width = window.innerWidth);
 let height = (canvas.height = window.innerHeight);
@@ -13,6 +16,54 @@ window.addEventListener('resize', () => {
   height = canvas.height = window.innerHeight;
 });
 
+// Instant View Switcher (Works inside Preview & Live Hosting)
+function openView(viewName) {
+  views.forEach((v) => {
+    v.classList.toggle('active-view', v.id === 'view-' + viewName);
+  });
+  navLinks.forEach((link) => {
+    link.classList.toggle('active', link.dataset.view === viewName);
+  });
+}
+
+viewTriggers.forEach((trigger) => {
+  trigger.addEventListener('click', (e) => {
+    e.preventDefault();
+    openView(trigger.dataset.view);
+  });
+});
+
+// Home Search Bar -> Opens Mods View & Filters Immediately
+const homeSearchForm = document.getElementById('home-search-form');
+const homeSearchInput = document.getElementById('home-search-input');
+const modFilter = document.getElementById('mod-filter');
+const modCards = document.querySelectorAll('#mods-list .glass-card');
+
+function filterMods(query) {
+  const term = query.toLowerCase().trim();
+  modCards.forEach((card) => {
+    const tags = (card.dataset.tags || '') + ' ' + card.textContent.toLowerCase();
+    card.style.display = tags.includes(term) ? 'flex' : 'none';
+  });
+}
+
+if (homeSearchForm) {
+  homeSearchForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const query = homeSearchInput.value;
+    openView('mods');
+    if (modFilter) {
+      modFilter.value = query;
+      filterMods(query);
+    }
+  });
+}
+
+if (modFilter) {
+  modFilter.addEventListener('input', (e) => filterMods(e.target.value));
+}
+
+// Biome Configurations
 const biomeConfigs = {
   deepdark: {
     colors: ['#ffffff', '#67e8f9', '#22d3ee', '#a5f3fc'],
@@ -163,16 +214,19 @@ function animate(time = 0) {
   requestAnimationFrame(animate);
 }
 
-biomeButtons.forEach((btn) => {
-  btn.classList.toggle('active', btn.dataset.biome === currentBiome);
-  btn.addEventListener('click', () => {
-    biomeButtons.forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentBiome = btn.dataset.biome;
-    document.documentElement.setAttribute('data-theme', currentBiome);
-    localStorage.setItem('mc-mod-biome', currentBiome);
-    initAmbient();
+function setBiome(biome) {
+  if (!biomeConfigs[biome]) return;
+  currentBiome = biome;
+  document.documentElement.setAttribute('data-theme', currentBiome);
+  localStorage.setItem('mc-mod-biome', currentBiome);
+  biomeButtons.forEach((b) => {
+    b.classList.toggle('active', b.dataset.biome === currentBiome);
   });
+  initAmbient();
+}
+
+biomeButtons.forEach((btn) => {
+  btn.addEventListener('click', () => setBiome(btn.dataset.biome));
 });
 
 if (toggleBtn) {
@@ -185,26 +239,5 @@ if (toggleBtn) {
   });
 }
 
-const modFilter = document.getElementById('mod-filter');
-const modCards = document.querySelectorAll('#mods-list .glass-card');
-
-function filterMods(query) {
-  const term = query.toLowerCase().trim();
-  modCards.forEach((card) => {
-    const tags = (card.dataset.tags || '') + ' ' + card.textContent.toLowerCase();
-    card.style.display = tags.includes(term) ? 'flex' : 'none';
-  });
-}
-
-if (modFilter) {
-  const params = new URLSearchParams(window.location.search);
-  const initialQuery = params.get('q') || '';
-  if (initialQuery) {
-    modFilter.value = initialQuery;
-    filterMods(initialQuery);
-  }
-  modFilter.addEventListener('input', (e) => filterMods(e.target.value));
-}
-
-initAmbient();
+setBiome(currentBiome);
 animate();
