@@ -3,12 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mod Forge | Home</title>
+  <title>Mod Forge | Portal</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
-<link type="text/css" rel="stylesheet" href="css/style.css"/>
+  <style>
+    .view-screen { display: none; }
+    .view-screen.active-view { display: block; }
+    .hero-center.view-screen.active-view { display: flex; }
+  </style>
 </head>
 <body>
   <div class="bg-scene"></div>
@@ -17,29 +21,30 @@
   <div class="bg-vignette"></div>
   <canvas id="particle-canvas"></canvas>
 
+  <!-- TOP NAVBAR -->
   <nav class="navbar">
-    <a href="index.html" class="brand">MF</a>
+    <a href="#home" class="brand" data-view="home">MF</a>
     <div class="nav-items">
-      <a href="mods.html" class="nav-link"><span>&#127918;</span> MODS</a>
-      <a href="settings.html" class="nav-link"><span>&#9881;</span> SETTINGS</a>
+      <a href="#mods" class="nav-link" data-view="mods"><span>&#127918;</span> MODS</a>
+      <a href="#settings" class="nav-link" data-view="settings"><span>&#9881;</span> SETTINGS</a>
     </div>
   </nav>
 
-  <main class="hero-center">
+  <!-- VIEW 1: HOME PORTAL -->
+  <main id="view-home" class="hero-center view-screen active-view">
     <h1 class="hero-title">YOURNAME'S MODS</h1>
     <p class="hero-sub">Custom Java &amp; Bedrock Minecraft Creations</p>
 
-    <form class="search-box" action="mods.html" method="GET">
+    <form class="search-box" id="home-search-form">
       <input
         type="text"
-        name="q"
+        id="home-search-input"
         placeholder="Search mods, versions, or loaders..."
         autocomplete="off"
       />
     </form>
 
-    <!-- Sleek Bottom Quick-Theme Pill Bar -->
-    <div class="quick-themes" id="biome-controls">
+    <div class="quick-themes" id="biome-controls-home">
       <button type="button" class="pill-btn active" data-biome="deepdark">Deep Dark</button>
       <button type="button" class="pill-btn" data-biome="overworld">Overworld</button>
       <button type="button" class="pill-btn" data-biome="end">The End</button>
@@ -50,37 +55,8 @@
     </div>
   </main>
 
-  <script src="script.js"></script>
-<script type="text/javascript" src="js/script.js"></script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en" data-theme="deepdark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mod Forge | Mods</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <div class="bg-scene"></div>
-  <div class="bg-architecture"></div>
-  <div class="bg-godrays"></div>
-  <div class="bg-vignette"></div>
-  <canvas id="particle-canvas"></canvas>
-
-  <nav class="navbar">
-    <a href="index.html" class="brand">MF</a>
-    <div class="nav-items">
-      <a href="mods.html" class="nav-link active"><span>&#127918;</span> MODS</a>
-      <a href="settings.html" class="nav-link"><span>&#9881;</span> SETTINGS</a>
-    </div>
-  </nav>
-
-  <main class="page-container">
+  <!-- VIEW 2: MODS PAGE -->
+  <section id="view-mods" class="page-container view-screen">
     <div class="page-header">
       <h2>PUBLISHED MODS</h2>
       <input type="text" id="mod-filter" class="mini-search" placeholder="Filter mods..." />
@@ -132,47 +108,19 @@
         </div>
       </article>
     </div>
-  </main>
+  </section>
 
-  <script src="script.js"></script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en" data-theme="deepdark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mod Forge | Settings</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <div class="bg-scene"></div>
-  <div class="bg-architecture"></div>
-  <div class="bg-godrays"></div>
-  <div class="bg-vignette"></div>
-  <canvas id="particle-canvas"></canvas>
-
-  <nav class="navbar">
-    <a href="index.html" class="brand">MF</a>
-    <div class="nav-items">
-      <a href="mods.html" class="nav-link"><span>&#127918;</span> MODS</a>
-      <a href="settings.html" class="nav-link active"><span>&#9881;</span> SETTINGS</a>
-    </div>
-  </nav>
-
-  <main class="page-container">
+  <!-- VIEW 3: SETTINGS PAGE -->
+  <section id="view-settings" class="page-container view-screen">
     <div class="page-header">
       <h2>SHADER ENVIRONMENTS</h2>
     </div>
 
     <div class="glass-card settings-panel">
       <h3>SELECT DIMENSION / STRUCTURE</h3>
-      <p class="mc-text">Each theme renders custom shader lighting, depth fog, and biome-accurate ambient + cursor particles across all pages.</p>
+      <p class="mc-text">Each theme renders custom shader lighting, depth fog, and biome-accurate ambient + cursor particles across all views.</p>
 
-      <div class="theme-cards-grid" id="biome-controls">
+      <div class="theme-cards-grid" id="biome-controls-settings">
         <button type="button" class="theme-card active" data-biome="deepdark">
           <span class="swatch" style="background: radial-gradient(circle, #22d3ee, #04151a);"></span>
           <div>
@@ -238,7 +186,7 @@
         <button type="button" id="toggle-particles" class="action-btn">Particles: ON</button>
       </div>
     </div>
-  </main>
+  </section>
 
   <script src="script.js"></script>
 </body>
